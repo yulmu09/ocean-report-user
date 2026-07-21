@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>부산바다 세이프&클린 - 제보자용</title>
+  <style>
+    :root {
+      --bg-color: #f4f7f6;
+      --card-bg: #ffffff;
+      --text-color: #2c3e50;
+      --primary-color: #0077b6;
+      --accent-color: #00b4d8;
+      --danger-color: #e63946;
+      --warning-color: #ffb703;
+      --success-color: #2a9d8f;
+      --border-color: #e0e0e0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', -apple-system, sans-serif; }
+    body { background-color: var(--bg-color); color: var(--text-color); display: flex; justify-content: center; padding: 20px 10px; }
+    .app-container { width: 100%; max-width: 480px; background: var(--card-bg); border-radius: 20px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); padding: 20px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid var(--border-color); padding-bottom: 15px; }
+    .logo { font-size: 1.3rem; font-weight: bold; color: var(--primary-color); }
+    .beach-selector { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 20px; }
+    .beach-btn { padding: 8px 16px; border: none; border-radius: 20px; background: var(--bg-color); color: var(--text-color); cursor: pointer; white-space: nowrap; font-weight: bold; }
+    .beach-btn.active { background: var(--primary-color); color: white; }
+    .card { background: var(--bg-color); border-radius: 15px; padding: 15px; margin-bottom: 15px; }
+    .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .status-item { background: var(--card-bg); padding: 12px; border-radius: 10px; text-align: center; border: 1px solid var(--border-color); }
+    .status-title { font-size: 0.8rem; opacity: 0.8; margin-bottom: 5px; }
+    .status-value { font-size: 1.1rem; font-weight: bold; }
+    .badge-warning { color: var(--warning-color); }
+    .badge-success { color: var(--success-color); }
+    .score-banner { background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); color: white; padding: 15px; border-radius: 15px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .report-form { display: flex; flex-direction: column; gap: 10px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-label { font-size: 0.8rem; font-weight: bold; color: var(--primary-color); }
+    .form-control { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); }
+    .btn-submit { background: var(--primary-color); color: white; padding: 12px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; }
+    .report-list { margin-top: 15px; display: flex; flex-direction: column; gap: 10px; max-height: 250px; overflow-y: auto; }
+    .report-item { background: var(--card-bg); padding: 12px; border-radius: 10px; border-left: 4px solid var(--warning-color); font-size: 0.85rem; display: flex; flex-direction: column; gap: 6px; }
+    .report-item.approved { border-left-color: var(--success-color); }
+    .status-tag { font-size: 0.75rem; padding: 3px 8px; border-radius: 10px; font-weight: bold; }
+    .tag-pending { background-color: #fff3cd; color: #856404; }
+    .tag-approved { background-color: #d4edda; color: #155724; }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <header>
+    <div class="logo">🌊 부산바다 세이프&클린 (제보자용)</div>
+  </header>
+
+  <div class="beach-selector">
+    <button class="beach-btn active" onclick="selectBeach('해운대')">해운대</button>
+    <button class="beach-btn" onclick="selectBeach('광안리')">광안리</button>
+    <button class="beach-btn" onclick="selectBeach('송정')">송정</button>
+    <button class="beach-btn" onclick="selectBeach('다대포')">다대포</button>
+  </div>
+
+  <div class="card">
+    <h3 id="selectedBeachName">해운대 해수욕장 실시간 상태</h3>
+    <div class="status-grid">
+      <div class="status-item"><div class="status-title">이안류 위험도</div><div class="status-value badge-warning" id="ripCurrent">주의 (2단계)</div></div>
+      <div class="status-item"><div class="status-title">해파리 경보</div><div class="status-value badge-success" id="jellyfish">양호 (안전)</div></div>
+      <div class="status-item"><div class="status-title">평균 수온</div><div class="status-value" id="temp">24.5 °C</div></div>
+      <div class="status-item"><div class="status-title">해변 청결도</div><div class="status-value badge-success" id="cleanliness">보통</div></div>
+    </div>
+  </div>
+
+  <div class="score-banner">
+    <div>
+      <div style="font-size: 0.85rem; opacity: 0.9;">내 클린 마일리지</div>
+      <div style="font-size: 1.4rem; font-weight: bold;" id="userPoints">150 pt</div>
+    </div>
+    <span style="font-size: 2rem;">🏅</span>
+  </div>
+
+  <div class="card">
+    <h3>🚨 위험 & 쓰레기 제보하기</h3>
+    <p style="font-size: 0.8rem; margin-bottom: 12px; opacity: 0.8;">
+      제보가 완료되면 관리자 이메일로 자동 전송되며, 관리자 승인 시 <strong>50pt</strong>가 적립됩니다.
+    </p>
+    
+    <form class="report-form" id="reportForm" onsubmit="addReport(event)">
+      <div class="form-group">
+        <label class="form-label" for="adminEmail">📩 수신 관리자 이메일</label>
+        <input type="email" class="form-control" id="adminEmail" value="admin@busan-ocean.go.kr" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="reportCategory">⚠️ 제보 유형</label>
+        <select class="form-control" id="reportCategory" required>
+          <option value="">제보 유형 선택</option>
+          <option value="쓰레기">해양 쓰레기/유리조각</option>
+          <option value="위험요소">이안류/급류 위험 발견</option>
+          <option value="해파리">해파리 출몰 제보</option>
+          <option value="시설물">안전 시설물 손상</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="reportDesc">📝 제보 상세 내용</label>
+        <input type="text" class="form-control" id="reportDesc" placeholder="예: 백사장 중앙 유리조각 위급 제보" required>
+      </div>
+
+      <button type="submit" class="btn-submit">📧 관리자에게 제보하기</button>
+    </form>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px solid var(--border-color);">
+
+    <h4>📋 내 제보 처리 현황</h4>
+    <div class="report-list" id="reportList"></div>
+  </div>
+</div>
+
+<script>
+  const beachData = {
+    '해운대': { rip: '주의 (2단계)', jelly: '양호 (안전)', temp: '24.5 °C', clean: '보통' },
+    '광안리': { rip: '관심 (1단계)', jelly: '주의 (출몰)', temp: '25.1 °C', clean: '매우 깨끗' },
+    '송정': { rip: '경계 (3단계)', jelly: '양호 (안전)', temp: '23.8 °C', clean: '보통' },
+    '다대포': { rip: '관심 (1단계)', jelly: '양호 (안전)', temp: '24.0 °C', clean: '주의 필요' }
+  };
+
+  let currentBeach = '해운대';
+
+  function getReports() { return JSON.parse(localStorage.getItem('ocean_reports') || '[]'); }
+  function saveReports(data) { localStorage.setItem('ocean_reports', JSON.stringify(data)); }
+  function getPoints() { return parseInt(localStorage.getItem('ocean_points') || '150'); }
+
+  function selectBeach(name) {
+    currentBeach = name;
+    document.querySelectorAll('.beach-btn').forEach(btn => btn.classList.toggle('active', btn.innerText === name));
+    document.getElementById('selectedBeachName').innerText = `${name} 해수욕장 실시간 상태`;
+    const data = beachData[name];
+    document.getElementById('ripCurrent').innerText = data.rip;
+    document.getElementById('jellyfish').innerText = data.jelly;
+    document.getElementById('temp').innerText = data.temp;
+    document.getElementById('cleanliness').innerText = data.clean;
+  }
+
+  function addReport(e) {
+    e.preventDefault();
+    const adminEmail = document.getElementById('adminEmail').value;
+    const category = document.getElementById('reportCategory').value;
+    const desc = document.getElementById('reportDesc').value;
+
+    const newReport = {
+      id: Date.now(),
+      beach: currentBeach,
+      category: category,
+      desc: desc,
+      adminEmail: adminEmail,
+      approved: false,
+      date: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+    };
+
+    const reports = getReports();
+    reports.unshift(newReport);
+    saveReports(reports);
+
+    const mailSubject = encodeURIComponent(`[부산바다 제보] ${currentBeach} - ${category}`);
+    const mailBody = encodeURIComponent(`관리자님,\n\n새로운 제보가 접수되었습니다.\n- 위치: ${currentBeach}\n- 유형: ${category}\n- 내용: ${desc}\n\n관리자 앱에서 확인 후 승인해 주세요.`);
+    window.location.href = `mailto:${adminEmail}?subject=${mailSubject}&body=${mailBody}`;
+
+    alert(`📧 관리자(${adminEmail})에게 이메일로 제보되었습니다!\n관리자 승인 시 50pt가 적립됩니다.`);
+    
+    document.getElementById('reportCategory').value = '';
+    document.getElementById('reportDesc').value = '';
+    render();
+  }
+
+  function render() {
+    document.getElementById('userPoints').innerText = `${getPoints()} pt`;
+    const list = document.getElementById('reportList');
+    const reports = getReports();
+    list.innerHTML = reports.length === 0 ? '<p style="text-align:center; opacity:0.6; font-size:0.85rem; padding:10px;">접수된 제보 내역이 없습니다.</p>' : '';
+
+    reports.forEach(r => {
+      const item = document.createElement('div');
+      item.className = `report-item ${r.approved ? 'approved' : ''}`;
+      item.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>[${r.beach}] ${r.category}</strong>
+          <span class="status-tag ${r.approved ? 'tag-approved' : 'tag-pending'}">
+            ${r.approved ? '✅ 승인 완료 (+50pt)' : '⏳ 관리자 승인 대기중'}
+          </span>
+        </div>
+        <div>${r.desc}</div>
+        <div style="font-size:0.75rem; opacity:0.7;">📬 수신: ${r.adminEmail} | ${r.date}</div>
+      `;
+      list.appendChild(item);
+    });
+  }
+
+  window.addEventListener('storage', render);
+  selectBeach('해운대');
+  render();
+</script>
+
+</body>
+</html>
